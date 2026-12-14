@@ -78,8 +78,9 @@ jobs:
           PORT=""
           for i in $(seq 1 20); do
             sleep 3
-            PORT=$(grep -oP 'bore\.pub:\K\d+' bore.log 2>/dev/null || true)
+            PORT=$(grep -oP 'listening at bore\.pub:\K\d+' bore.log 2>/dev/null || true)
             [ -z "$PORT" ] && PORT=$(grep -oP 'remote_port=\K\d+' bore.log 2>/dev/null || true)
+            [ "$PORT" = "7835" ] && PORT=""
             [ -n "$PORT" ] && break
           done
 
