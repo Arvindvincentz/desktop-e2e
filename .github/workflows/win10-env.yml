@@ -244,7 +244,10 @@ jobs:
             if (Test-Path bore.log) { Get-Content bore.log }
             if (Test-Path bore.err) { Get-Content bore.err }
             Write-Host 'Switching to Pinggy TCP Tunnel fallback...'
-            Start-Process -FilePath 'ssh.exe' -ArgumentList '-o','StrictHostKeyChecking=no','-o','ServerAliveInterval=30','-p','443','-R0:localhost:3389','tcp@a.pinggy.io' `
+            $keyPath = "$env:TEMP\id_pinggy"
+            Remove-Item "$keyPath*" -Force -ErrorAction SilentlyContinue
+            ssh-keygen -t ed25519 -f $keyPath -N '""' -q
+            Start-Process -FilePath 'ssh.exe' -ArgumentList '-T','-i',$keyPath,'-o','StrictHostKeyChecking=no','-o','UserKnownHostsFile=NUL','-o','ServerAliveInterval=30','-p','443','-R0:localhost:3389','tcp@a.pinggy.io' `
               -RedirectStandardOutput 'pinggy.log' -RedirectStandardError 'pinggy.err' -NoNewWindow
             for ($i = 0; $i -lt 15; $i++) {
               Start-Sleep 2
@@ -255,6 +258,10 @@ jobs:
                 if ($line -match 'tcp://([a-zA-Z0-9\.-]+:\d+)') { $ADDR = $Matches[1]; break }
               }
               if ($ADDR) { break }
+            }
+            if (-not $ADDR) {
+              if (Test-Path pinggy.log) { Get-Content pinggy.log }
+              if (Test-Path pinggy.err) { Get-Content pinggy.err }
             }
           }
 
