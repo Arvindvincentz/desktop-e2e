@@ -100,8 +100,10 @@ jobs:
           OVPN_PORT=""
           for i in $(seq 1 30); do
             sleep 3
-            [ -z "$SSTP_PORT" ] && SSTP_PORT=$(grep -oP 'bore\.pub:\K\d+' bore_sstp.log 2>/dev/null || grep -oP 'remote_port=\K\d+' bore_sstp.log 2>/dev/null || true)
-            [ -z "$OVPN_PORT" ] && OVPN_PORT=$(grep -oP 'bore\.pub:\K\d+' bore_ovpn.log 2>/dev/null || grep -oP 'remote_port=\K\d+' bore_ovpn.log 2>/dev/null || true)
+            [ -z "$SSTP_PORT" ] && SSTP_PORT=$(grep -oP 'listening at bore\.pub:\K\d+' bore_sstp.log 2>/dev/null || grep -oP 'remote_port=\K\d+' bore_sstp.log 2>/dev/null || true)
+            [ -z "$OVPN_PORT" ] && OVPN_PORT=$(grep -oP 'listening at bore\.pub:\K\d+' bore_ovpn.log 2>/dev/null || grep -oP 'remote_port=\K\d+' bore_ovpn.log 2>/dev/null || true)
+            [ "$SSTP_PORT" = "7835" ] && SSTP_PORT=""
+            [ "$OVPN_PORT" = "7835" ] && OVPN_PORT=""
             [ -n "$SSTP_PORT" ] && [ -n "$OVPN_PORT" ] && break
           done
 
