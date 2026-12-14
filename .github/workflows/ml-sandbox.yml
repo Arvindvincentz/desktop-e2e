@@ -316,9 +316,36 @@ jobs:
               import random
               # Download base image
               input_img_path = "/tmp/ai_lab/input.png"
-              resp = requests.get(image_url, timeout=15)
-              with open(input_img_path, "wb") as f:
-                  f.write(resp.content)
+              if image_url.startswith("data:"):
+                  import base64
+                  _, _, payload_b64 = image_url.partition(",")
+                  try:
+                      raw_bytes = base64.b64decode(payload_b64)
+                  except Exception as err:
+                      print(f"[-] image_url is a data: URI with invalid base64: {err}")
+                      sys.exit(1)
+                  with open(input_img_path, "wb") as f:
+                      f.write(raw_bytes)
+                  print(f"[*] Inline image decoded: {len(raw_bytes)} bytes")
+              elif image_url.startswith(("http://", "https://")):
+                  try:
+                      resp = requests.get(image_url, timeout=20)
+                      resp.raise_for_status()
+                  except Exception as err:
+                      print(f"[-] Could not download image_url: {err}")
+                      sys.exit(1)
+                  with open(input_img_path, "wb") as f:
+                      f.write(resp.content)
+              else:
+                  print(f"[-] image_url must be an http(s) URL or a data: image, got {image_url[:120]!r}")
+                  print("[-] The render worker cannot read a file path from your computer. Upload the image and pass its public URL.")
+                  sys.exit(1)
+
+              try:
+                  Image.open(input_img_path).verify()
+              except Exception as err:
+                  print(f"[-] The bytes at image_url are not a readable image: {err}")
+                  sys.exit(1)
 
               if seed_val and seed_val != "-1":
                   try:
