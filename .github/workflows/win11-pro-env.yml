@@ -204,8 +204,8 @@ jobs:
             if (Test-Path bore.log) { $log += Get-Content bore.log -Encoding UTF8 -ErrorAction SilentlyContinue }
             if (Test-Path bore.err) { $log += Get-Content bore.err -Encoding UTF8 -ErrorAction SilentlyContinue }
             foreach ($line in $log) {
-              if ($line -match 'bore\.pub:(\d+)')   { $PORT = $Matches[1]; break }
-              if ($line -match 'remote_port=(\d+)') { $PORT = $Matches[1]; break }
+              if ($line -match 'listening at bore\.pub:(\d+)' -and $Matches[1] -ne '7835') { $PORT = $Matches[1]; break }
+              if ($line -match 'remote_port=(\d+)' -and $Matches[1] -ne '7835')           { $PORT = $Matches[1]; break }
             }
             if ($PORT) { $ADDR = "bore.pub:$PORT"; break }
           }
